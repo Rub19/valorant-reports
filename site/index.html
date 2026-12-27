@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Pas de connect-src : la page ne peut envoyer les données nulle part -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Reports Valorant</title>
+<meta name="description" content="Glisse ton zip Riot et vois tes reports et pénalités Valorant. Drop your Riot zip and see your Valorant reports and penalties.">
+<meta name="theme-color" content="#ff4655">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ff4655'/%3E%3Cpath d='M9 6h4l-3 20H6zM17 6h4l-3 20h-4zM25 6h4l-3 20h-4z' fill='%230f1923'/%3E%3C/svg%3E">
+<style>
+:root{--red:#ff4655;--ink:#0f1923;--slate:#2c3b47;--text:#ece8e1;--dim:#a5b1ba;
+  --display:Bahnschrift,"DIN Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--ink);color:var(--text);font:17px/1.5 system-ui,sans-serif}
+.wrap{width:100%;max-width:1080px;margin:auto;padding-inline:clamp(20px,5vw,48px)}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3,.count{font-family:var(--display);font-stretch:75%;font-weight:700;line-height:1}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.dim{color:var(--dim)}
+
+/* La zone rouge : accueil, puis total */
+.red{background:var(--red);color:var(--ink)}
+header .wrap{display:flex;align-items:center;gap:20px;padding-block:14px}
+header strong{margin-right:auto}
+header strong,header button{white-space:nowrap}
+@media(max-width:480px){header .wrap{gap:12px;font-size:.92rem}}
+header button{padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+#home{flex:1;display:flex}
+#home .wrap{padding-block:24px 48px}
+#home h1{font-size:clamp(3.2rem,11vw,8rem);line-height:.92;max-width:9em;text-wrap:balance}
+.lead{margin-top:20px;font-size:1.2rem;max-width:34em}
+#drop{position:relative;display:block;margin-top:36px;padding:clamp(40px,8vw,76px) 24px;background:var(--ink);color:var(--text);cursor:pointer;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 36px),calc(100% - 36px) 100%,0 100%)}
+#drop b{display:block;font:700 clamp(1.8rem,5vw,2.8rem)/1.1 var(--display);font-stretch:75%}
+#drop:hover b,.over #drop b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+.over #drop{background:var(--text);color:var(--ink)}
+.over #drop .dim{color:inherit}
+#drop:has(:focus-visible){outline:4px solid var(--text);outline-offset:-10px}
+#file{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+#error{font-weight:700}
+#error:not(:empty){margin-top:18px}
+.how{margin-top:24px;max-width:42em}
+
+#accounts{margin-top:44px}
+#accounts ul{margin-top:12px}
+#accounts li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:14px 0;border-top:2px solid var(--ink)}
+#accounts li>div{flex:1 1 18rem;min-width:0;overflow-wrap:anywhere}
+#accounts li button{text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+#accounts li .open{background:var(--ink);color:var(--text);text-decoration:none;padding:0 22px}
+#hero .account{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:0 0 20px;font-size:1.2rem;overflow-wrap:anywhere}
+select{font:inherit;color:var(--text);background:var(--ink);border:0;min-height:44px;padding:0 12px;margin-left:8px}
+#hero .wrap{padding-block:16px 44px}
+#hero h1{outline:0;font-size:clamp(1.8rem,5vw,3rem)}
+#hero h1 span{display:block;font-size:clamp(8rem,31vw,19rem);line-height:.8;margin:.1em 0 -.05em -.01em}
+#hero p{margin-top:12px;font-size:1.2rem}
+
+#result .body{padding-block:56px 72px}
+section+section{margin-top:80px}
+h2{font-size:clamp(1.9rem,5vw,2.7rem)}
+h2+p{margin-top:8px}
+.reasons{margin-top:32px;display:grid;gap:34px}
+.reasons li{display:grid;grid-template-columns:minmax(0,17rem) 4.5rem minmax(0,1fr);gap:4px 20px;align-items:start}
+h3{font-size:1.4rem;line-height:1.15}
+.reasons .dim{font-size:.95rem;line-height:1.4;margin-top:4px}
+.count{font-size:2.6rem;text-align:right;line-height:.85;font-variant-numeric:tabular-nums}
+.marks{display:flex;flex-wrap:wrap;gap:7px 6px;padding-left:4px;animation:tally .7s ease-out}
+.marks i{width:5px;height:26px;background:var(--red);transform:skewX(-10deg)}
+.made .marks i{background:var(--dim)}
+@keyframes tally{from{clip-path:inset(0 100% 0 0)}}
+.penalties{margin-top:28px;display:grid;gap:16px}
+.penalties li{background:var(--slate);padding:24px 28px;clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%)}
+.penalties h3{font-size:1.7rem}
+dl{display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:16px}
+dt{color:#bcc6cd;font-size:.95rem}
+.empty{margin-top:20px}
+footer .wrap{padding-block:20px;font-size:.9rem;display:flex;flex-wrap:wrap;gap:4px 24px}
+@media(max-width:700px){
+  .reasons li{grid-template-columns:1fr auto}
+  .marks{grid-column:1/-1;margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){.marks{animation:none}}
+</style>
+</head>
+<body>
+<header class="red"><div class="wrap">
+  <strong>Reports Valorant</strong>
+  <button id="again" data-t="again" hidden></button>
+  <button id="lang"></button>
+</div></header>
+<main id="home" class="red"><div class="wrap">
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <label id="drop">
+    <b data-t="drop"></b>
+    <span class="dim" data-t="click"></span>
+    <input id="file" type="file" accept=".zip" multiple>
+  </label>
+  <p id="error" role="alert"></p>
+  <section id="accounts" hidden><h2 data-t="accounts"></h2><ul></ul></section>
+  <p class="how"><span data-t="privacy"></span> <span data-t="noZip"></span> <a href="https://support.riotgames.com/" target="_blank" rel="noreferrer" data-t="ask"></a></p>
+</div></main>
+<main id="result" hidden></main>
+<footer><div class="wrap dim">
+  <span data-t="legal"></span>
+  <a href="https://github.com/Rub19/valorant-reports" target="_blank" rel="noreferrer" data-t="code"></a>
+</div></footer>
+<script>
+const TEXT = {
+  fr: {
+    title: "Combien de reports tu t'es pris ?", lead: 'Glisse le zip de tes données Riot pour voir tes reports et tes pénalités sur Valorant.',
+    drop: 'Glisse ton .zip ici', click: 'ou clique pour le choisir. Tu peux en mettre plusieurs.', privacy: "Ton zip est lu dans ton navigateur, il n'est envoyé nulle part. Seuls le Riot ID et les stats sont gardés sur cet appareil.",
+    accounts: 'Comptes enregistrés', noName: 'Compte sans nom', open: 'Voir', del: 'Supprimer', sure: n => `Supprimer ${n} et toutes ses anciennes stats de cet appareil ?`,
+    summary: (r, p, d) => `${r} ${r === 1 ? 'report' : 'reports'}, ${p} ${p === 1 ? 'pénalité' : 'pénalités'}, données du ${d}`,
+    snapshot: 'Données du', delta: (n, d) => n ? `${n > 0 ? '+' : '−'}${Math.abs(n)} depuis le ${d}.` : `Aucun changement depuis le ${d}.`,
+    errSave: "Impossible d'enregistrer ce compte : le navigateur bloque le stockage ou il est plein.",
+    noZip: 'Pas encore de zip ?', ask: 'Demande tes données au support Riot', again: 'Tous les comptes', other: 'English',
+    legal: "Site de fan, sans lien avec Riot Games.", code: 'Voir le code sur GitHub',
+    reports: n => n === 1 ? 'report reçu' : 'reports reçus', top: (why, n) => `Raison la plus fréquente : ${why} (${n}).`,
+    why: "Pourquoi on t'a report", scale: k => k === 1 ? 'Un trait, un report.' : `Un trait, ${k} reports.`,
+    penalties: 'Tes pénalités', made: 'Les reports que tu as faits',
+    noReceived: "Personne ne t'a report.", noPenalty: 'Aucune pénalité.', noMade: "Tu n'as report personne.", missing: 'Ce fichier manque dans ton zip.',
+    date: 'Date', type: 'Sanction', status: 'Statut', scope: 'Portée', by: 'Décision', manual: 'Manuelle', auto: 'Automatique', unknown: 'Non précisé',
+    errNotZip: "Ce fichier n'est pas un zip. Choisis le .zip envoyé par Riot.", errBroken: 'Ce zip est illisible. Télécharge-le à nouveau depuis Riot.',
+    errNoData: "Ce zip ne contient pas de données Valorant. Choisis celui envoyé par Riot, sans le modifier.",
+  },
+  en: {
+    title: 'How many reports did you get?', lead: 'Drop the zip of your Riot data to see your Valorant reports and penalties.',
+    drop: 'Drop your .zip here', click: 'or click to choose it. You can add several.', privacy: 'Your zip is read in your browser and never sent anywhere. Only the Riot ID and stats are kept on this device.',
+    accounts: 'Saved accounts', noName: 'Unnamed account', open: 'View', del: 'Delete', sure: n => `Delete ${n} and all its past stats from this device?`,
+    summary: (r, p, d) => `${r} ${r === 1 ? 'report' : 'reports'}, ${p} ${p === 1 ? 'penalty' : 'penalties'}, data from ${d}`,
+    snapshot: 'Data from', delta: (n, d) => n ? `${n > 0 ? '+' : '−'}${Math.abs(n)} since ${d}.` : `No change since ${d}.`,
+    errSave: "Can't save this account: the browser is blocking storage or it is full.",
+    noZip: 'No zip yet?', ask: 'Request your data from Riot support', again: 'All accounts', other: 'Français',
+    legal: 'Fan site, not affiliated with Riot Games.', code: 'View the code on GitHub',
+    reports: n => n === 1 ? 'report received' : 'reports received', top: (why, n) => `Most common reason: ${why} (${n}).`,
+    why: 'Why you got reported', scale: k => k === 1 ? 'One mark, one report.' : `One mark, ${k} reports.`,
+    penalties: 'Your penalties', made: 'Reports you made',
+    noReceived: 'Nobody reported you.', noPenalty: 'No penalties.', noMade: "You haven't reported anyone.", missing: 'This file is missing from your zip.',
+    date: 'Date', type: 'Penalty', status: 'Status', scope: 'Applies to', by: 'Decision', manual: 'Manual', auto: 'Automatic', unknown: 'Not specified',
+    errNotZip: 'This file is not a zip. Choose the .zip Riot sent you.', errBroken: "This zip can't be read. Download it again from Riot.",
+    errNoData: 'This zip has no Valorant data. Choose the one Riot sent you, unmodified.',
+  },
+};
+// code Riot : [fr, en, précision fr, précision en]
+const CODES = {
+  CHEATING: ['Triche', 'Cheating', 'Aimbot, wallhack, etc.', 'Aimbot, wallhack, etc.'],
+  RANK_MANIPULATION: ['Manipulation de rang', 'Rank manipulation', 'Smurf, boost', 'Smurfing, boosting'],
+  BOTTING: ['Bot', 'Botting', 'Compte joué par un programme', 'Account played by a program'],
+  SABOTAGING_TEAM: ["Sabotage de l'équipe", 'Sabotaging the team', '', ''],
+  AFK: ['AFK', 'AFK', 'Absent pendant la partie', 'Away during the match'],
+  ABUSING_GLITCHES: ['Abus de bugs', 'Abusing glitches', '', ''],
+  COMMS_ABUSE_TEXT: ['Insultes dans le chat', 'Text chat abuse', '', ''],
+  COMMS_ABUSE_VOICE: ['Insultes en vocal', 'Voice chat abuse', '', ''],
+  RANK_MANIPULATION_BOOSTER: ['Manipulation de rang (booster)', 'Rank manipulation (booster)'],
+  SUSPENSION: ['Suspension', 'Suspension'], TIMEOUT: ['temporaire', 'temporary'],
+  LAPSED: ['Terminée', 'Ended'], ACTIVE: ['En cours', 'Active'], VALORANT: ['Valorant', 'Valorant'],
+};
+// Code Riot inconnu : on l'affiche lisiblement au lieu de le cacher.
+const label = (code, lang) => {
+  const s = String(code || TEXT[lang].unknown);
+  return Object.hasOwn(CODES, s) ? CODES[s][lang === 'fr' ? 0 : 1] : s[0].toUpperCase() + s.slice(1).toLowerCase().replaceAll('_', ' ');
+};
+
+// ponytail: lecteur zip minimal (pas de zip64 ni chiffrement), prendre fflate si Riot change de format.
+async function readZip(buf) {
+  const v = new DataView(buf), files = new Map();
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('errNotZip');
+  let p = v.getUint32(e + 16, true);
+  files.date = '';
+  for (let n = v.getUint16(e + 10, true); n--;) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('errBroken');
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+    const nameLen = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    const d = v.getUint16(p + 14, true), day = `${1980 + (d >> 9)}-${String(d >> 5 & 15).padStart(2, 0)}-${String(d & 31).padStart(2, 0)}`;
+    if (d && day > files.date) files.date = day;
+    const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nameLen));
+    files.set(name.split(/[\\/]/).pop(), async () => {
+      const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+      let body = new Blob([new Uint8Array(buf, start, size)]).stream();
+      if (method === 8) body = body.pipeThrough(new DecompressionStream('deflate-raw'));
+      else if (method !== 0) throw new Error('errBroken');
+      return JSON.parse(await new Response(body).text());
+    });
+    p += 46 + nameLen + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return files;
+}
+
+async function parseRiot(buf) {
+  const files = await readZip(buf);
+  const reports = files.get('valorant_grouped_reports.json'), penalties = files.get('penalty_history.json');
+  if (!reports && !penalties) throw new Error('errNoData');
+  const info = await files.get('account_info.json')?.();
+  const r = reports && await reports(), pen = penalties && await penalties();
+  const rows = o => Object.entries(o ?? {}).map(([k, n]) => [k, Number(n) || 0]).sort((a, b) => b[1] - a[1]);
+  return {
+    // Mail, date de naissance et identifiant sont dans ce fichier : on ne garde que le Riot ID.
+    id: info?.game_name ? `${info.game_name}#${info.tagline ?? ''}` : '',
+    date: files.date || new Date().toISOString().slice(0, 10),
+    received: r ? rows(r.reports_received) : null,
+    made: r ? rows(r.reports_made) : null,
+    // Seuls les autres jeux sont écartés : une sanction sur tout le compte reste visible.
+    penalties: pen ? pen.filter(x => !/league|teamfight|wild|runeterra|2xko|^(lol|tft|lor)$/i.test(x.scope ?? ''))
+      .sort((a, b) => String(b.date_issued).localeCompare(String(a.date_issued))) : null,
+  };
+}
+
+const $ = id => document.getElementById(id);
+// Tout passe par append (texte) : le contenu du zip n'est jamais interprété comme du HTML.
+const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
+const sum = rows => rows?.reduce((s, r) => s + r[1], 0) ?? 0;
+const day = d => new Date(d + 'T12:00').toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long' });
+// saved = { 'Pseudo#TAG': { '2026-12-27': stats } }
+// ponytail: compte identifié par son Riot ID, un changement de pseudo crée un nouveau compte.
+let lang, saved = {}, view = null, error = '';
+const dates = id => Object.keys(saved[id]).sort().reverse();
+function save() {
+  try { localStorage.setItem('accounts', JSON.stringify(saved)); } catch (e) { console.error(e); error = 'errSave'; }
+}
+function accountRow(id) {
+  const t = TEXT[lang], [date] = dates(id), s = saved[id][date], name = id || t.noName;
+  const open = el('button', 'open', t.open), del = el('button', '', t.del);
+  open.ariaLabel = `${t.open} ${name}`; del.ariaLabel = `${t.del} ${name}`;
+  open.onclick = () => show({ id, date });
+  del.onclick = () => { if (confirm(t.sure(name))) { delete saved[id]; save(); draw(); } };
+  return el('li', '', el('div', '', el('h3', '', name), el('p', '', t.summary(s.received ? sum(s.received) : '?', s.penalties ? s.penalties.length : '?', day(date)))), open, del);
+}
+
+function tally(title, rows, empty, cls) {
+  const t = TEXT[lang];
+  if (!rows?.length) return el('section', cls, el('h2', '', title), el('p', 'empty', rows ? empty : t.missing));
+  const scale = Math.ceil(rows[0][1] / 250) || 1; // garde l'affichage lisible au-delà de 250
+  return el('section', cls, el('h2', '', title), el('p', 'dim', t.scale(scale)), el('ul', 'reasons', ...rows.map(([code, n]) => {
+    const note = Object.hasOwn(CODES, code) && CODES[code][lang === 'fr' ? 2 : 3];
+    const marks = el('div', 'marks', ...Array.from({ length: Math.ceil(n / scale) }, () => el('i')));
+    marks.ariaHidden = 'true';
+    return el('li', '', el('div', '', el('h3', '', label(code, lang)), ...(note ? [el('p', 'dim', note)] : [])), el('span', 'count', String(n)), marks);
+  })));
+}
+function penalty(x) {
+  const t = TEXT[lang], d = new Date(x.date_issued ?? NaN);
+  const facts = [
+    [t.date, isNaN(d) ? t.unknown : d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long' })],
+    [t.type, label(x.restriction_type, lang) + (x.sentence ? ` (${label(x.sentence, lang).toLowerCase()})` : '')],
+    [t.status, label(x.status, lang)],
+    [t.by, x.is_manual === true ? t.manual : x.is_manual === false ? t.auto : t.unknown],
+    ...(x.scope === 'VALORANT' ? [] : [[t.scope, label(x.scope, lang)]]),
+  ];
+  return el('li', '', el('h3', '', label(x.restriction_reason, lang)), el('dl', '', ...facts.map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v)))));
+}
+function draw() {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t[n.dataset.t]; });
+  $('lang').textContent = t.other; $('lang').lang = lang === 'fr' ? 'en' : 'fr';
+  $('error').textContent = error && t[error];
+  const ids = Object.keys(saved);
+  $('accounts').hidden = !ids.length;
+  $('accounts').querySelector('ul').replaceChildren(...ids.map(accountRow));
+  $('home').hidden = !!view; $('result').hidden = $('again').hidden = !view;
+  if (!view) return;
+  const { id, date } = view, all = dates(id), prev = all[all.indexOf(date) + 1];
+  const { received, made, penalties } = saved[id][date], total = sum(received);
+  const h1 = el('h1', '', el('span', '', received ? String(total) : '?'), t.reports(total)); h1.tabIndex = -1;
+  const account = el('div', 'account', el('strong', '', id || t.noName));
+  if (all.length > 1) {
+    const select = el('select', '', ...all.map(d => new Option(day(d), d, false, d === date)));
+    select.onchange = () => { view = { id, date: select.value }; draw(); $('result').querySelector('select').focus(); };
+    account.append(el('label', '', t.snapshot, select));
+  } else account.append(el('span', '', `${t.snapshot} ${day(date)}`));
+  const change = prev && received && saved[id][prev].received ? [el('p', '', t.delta(total - sum(saved[id][prev].received), day(prev)))] : [];
+  const hero = el('div', 'red', el('div', 'wrap', account, h1, ...change, ...(total ? [el('p', '', t.top(label(received[0][0], lang).toLowerCase(), received[0][1]))] : [])));
+  hero.id = 'hero';
+  $('result').replaceChildren(hero, el('div', 'wrap body',
+    tally(t.why, received, t.noReceived, ''),
+    el('section', '', el('h2', '', t.penalties), penalties?.length ? el('ul', 'penalties', ...penalties.map(penalty)) : el('p', 'empty', penalties ? t.noPenalty : t.missing)),
+    tally(t.made, made, t.noMade, 'made')));
+}
+function show(v) {
+  view = v; error = ''; draw(); scrollTo(0, 0);
+  $('result').querySelector('h1').focus({ preventScroll: true });
+}
+async function load(files) {
+  if (!files.length) return;
+  let last; error = '';
+  for (const file of files) {
+    try {
+      const { id, date, ...stats } = await parseRiot(await file.arrayBuffer());
+      (saved[id] ??= {})[date] = stats;
+      last = { id, date };
+    } catch (err) { console.error(err); error = TEXT.fr[err.message] ? err.message : 'errBroken'; }
+  }
+  if (last) save();
+  if (last && !error && files.length === 1) return show(last);
+  view = null; draw(); // plusieurs zips ou erreur : retour à la liste
+  $(error ? 'error' : 'accounts').scrollIntoView({ block: 'center' });
+}
+if (typeof document !== 'undefined') {
+  lang = localStorage.getItem('lang') ?? (navigator.language.startsWith('fr') ? 'fr' : 'en');
+  if (!TEXT[lang]) lang = 'en';
+  try { saved = JSON.parse(localStorage.getItem('accounts')) ?? {}; } catch (e) { console.error(e); }
+  draw();
+  $('lang').onclick = () => { lang = lang === 'fr' ? 'en' : 'fr'; localStorage.setItem('lang', lang); draw(); };
+  $('again').onclick = () => { view = null; error = ''; draw(); scrollTo(0, 0); $('file').focus({ preventScroll: true }); };
+  $('file').onchange = e => { load([...e.target.files]); e.target.value = ''; };
+  addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+  addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); load([...e.dataTransfer.files]); });
+}
+</script>
+</body>
+</html>

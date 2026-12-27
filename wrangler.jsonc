@@ -1,0 +1,6 @@
+{
+  "name": "valorant-reports",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "site", "not_found_handling": "none" },
+  "routes": [{ "pattern": "reports.ethone.dev", "custom_domain": true }]
+}

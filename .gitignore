@@ -1,0 +1,6 @@
+# Données Riot : ne jamais les commiter
+*.zip
+*.json
+*.csv
+.claude/
+.wrangler/
