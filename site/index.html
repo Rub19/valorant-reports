@@ -7,10 +7,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
 <title>Reports Valorant</title>
 <meta name="description" content="Glisse ton zip Riot et vois tes reports et pénalités Valorant. Drop your Riot zip and see your Valorant reports and penalties.">
-<meta name="theme-color" content="#ff4655">
+<meta name="theme-color" content="#0f1923">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ff4655'/%3E%3Cpath d='M9 6h4l-3 20H6zM17 6h4l-3 20h-4zM25 6h4l-3 20h-4z' fill='%230f1923'/%3E%3C/svg%3E">
 <style>
-:root{--red:#ff4655;--ink:#0f1923;--slate:#2c3b47;--text:#ece8e1;--dim:#a5b1ba;
+:root{color-scheme:dark;--red:#e64d5a;--ink:#0f1923;--slate:#1d2b37;--text:#ece8e1;--dim:#a5b1ba;
   --display:Bahnschrift,"DIN Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -24,8 +24,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .dim{color:var(--dim)}
 
-/* La zone rouge : accueil, puis total */
-.red{background:var(--red);color:var(--ink)}
 header .wrap{display:flex;align-items:center;gap:20px;padding-block:14px}
 header strong{margin-right:auto}
 header strong,header button{white-space:nowrap}
@@ -35,7 +33,7 @@ header button{padding:0 4px;text-decoration:underline;text-underline-offset:4px}
 #home .wrap{padding-block:24px 48px}
 #home h1{font-size:clamp(3.2rem,11vw,8rem);line-height:.92;max-width:9em;text-wrap:balance}
 .lead{margin-top:20px;font-size:1.2rem;max-width:34em}
-#drop{position:relative;display:block;margin-top:36px;padding:clamp(40px,8vw,76px) 24px;background:var(--ink);color:var(--text);cursor:pointer;
+#drop{position:relative;display:block;margin-top:36px;padding:clamp(40px,8vw,76px) 24px;background:var(--slate);cursor:pointer;
   clip-path:polygon(0 0,100% 0,100% calc(100% - 36px),calc(100% - 36px) 100%,0 100%)}
 #drop b{display:block;font:700 clamp(1.8rem,5vw,2.8rem)/1.1 var(--display);font-stretch:75%}
 #drop:hover b,.over #drop b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
@@ -43,21 +41,21 @@ header button{padding:0 4px;text-decoration:underline;text-underline-offset:4px}
 .over #drop .dim{color:inherit}
 #drop:has(:focus-visible){outline:4px solid var(--text);outline-offset:-10px}
 #file{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-#error{font-weight:700}
+#error{font-weight:700;color:#ff8c95}
 #error:not(:empty){margin-top:18px}
 .how{margin-top:24px;max-width:42em}
 
 #accounts{margin-top:44px}
 #accounts ul{margin-top:12px}
-#accounts li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:14px 0;border-top:2px solid var(--ink)}
+#accounts li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:14px 0;border-top:1px solid #3a4a57}
 #accounts li>div{flex:1 1 18rem;min-width:0;overflow-wrap:anywhere}
 #accounts li button{text-decoration:underline;text-underline-offset:4px;padding:0 4px}
-#accounts li .open{background:var(--ink);color:var(--text);text-decoration:none;padding:0 22px}
+#accounts li .open{background:var(--slate);text-decoration:none;padding:0 22px}
 #hero .account{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:0 0 20px;font-size:1.2rem;overflow-wrap:anywhere}
-select{font:inherit;color:var(--text);background:var(--ink);border:0;min-height:44px;padding:0 12px;margin-left:8px}
-#hero .wrap{padding-block:16px 44px}
+select{font:inherit;color:var(--text);background:var(--slate);border:0;min-height:44px;padding:0 12px;margin-left:8px}
+#hero .wrap{padding-block:16px 0}
 #hero h1{outline:0;font-size:clamp(1.8rem,5vw,3rem)}
-#hero h1 span{display:block;font-size:clamp(8rem,31vw,19rem);line-height:.8;margin:.1em 0 -.05em -.01em}
+#hero h1 span{color:var(--red);display:block;font-size:clamp(8rem,31vw,19rem);line-height:.8;margin:.1em 0 -.05em -.01em}
 #hero p{margin-top:12px;font-size:1.2rem}
 
 #result .body{padding-block:56px 72px}
@@ -88,12 +86,12 @@ footer .wrap{padding-block:20px;font-size:.9rem;display:flex;flex-wrap:wrap;gap:
 </style>
 </head>
 <body>
-<header class="red"><div class="wrap">
+<header><div class="wrap">
   <strong>Reports Valorant</strong>
   <button id="again" data-t="again" hidden></button>
   <button id="lang"></button>
 </div></header>
-<main id="home" class="red"><div class="wrap">
+<main id="home"><div class="wrap">
   <h1 data-t="title"></h1>
   <p class="lead" data-t="lead"></p>
   <label id="drop">
@@ -277,7 +275,7 @@ function draw() {
     account.append(el('label', '', t.snapshot, select));
   } else account.append(el('span', '', `${t.snapshot} ${day(date)}`));
   const change = prev && received && saved[id][prev].received ? [el('p', '', t.delta(total - sum(saved[id][prev].received), day(prev)))] : [];
-  const hero = el('div', 'red', el('div', 'wrap', account, h1, ...change, ...(total ? [el('p', '', t.top(label(received[0][0], lang).toLowerCase(), received[0][1]))] : [])));
+  const hero = el('div', '', el('div', 'wrap', account, h1, ...change, ...(total ? [el('p', '', t.top(label(received[0][0], lang).toLowerCase(), received[0][1]))] : [])));
   hero.id = 'hero';
   $('result').replaceChildren(hero, el('div', 'wrap body',
     tally(t.why, received, t.noReceived, ''),
